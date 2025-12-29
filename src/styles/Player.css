@@ -1,0 +1,157 @@
+.player {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 500px;
+    max-width: 90%;
+    padding: 0;
+    background: transparent;
+    gap: 20px;
+}
+
+.player__image {
+    width: 200px;
+    height: 200px;
+    aspect-ratio: 1 / 1;
+    background-size: cover;
+    background-position: center;
+    border-radius: 30px;
+    background-color: rgba(234, 234, 255, 0.1);
+    flex-shrink: 0;
+    animation: fadeIn 0.5s ease-in-out;
+    overflow: hidden;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0.8;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.player__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 200px;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.player__info {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.player__controls {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+}
+
+.player__times {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+    color: rgba(234, 234, 255, 0.75);
+    font-family: 'Unageo', sans-serif;
+    margin-bottom: 4px;
+}
+
+.player__time-current,
+.player__time-end {
+    font-family: 'Unageo', sans-serif;
+    font-size: 0.9em;
+    font-weight: 400;
+    color: rgba(234, 234, 255, 0.75);
+}
+
+.player__progress-container {
+    width: 100%;
+    height: 2px;
+    background: rgba(234, 234, 255, 0.3);
+    border-radius: 1px;
+    position: relative;
+    cursor: pointer;
+}
+
+.player__progress-track {
+    height: 100%;
+    background: rgba(234, 234, 255, 0.75);
+    border-radius: 1px;
+    position: relative;
+    transition: width 0.1s linear;
+}
+
+.player__progress-thumb {
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background: rgba(234, 234, 255, 0.75);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(234, 234, 255, 0.2);
+}
+
+.player__title {
+    font-size: 1.8em;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+    color: rgba(234, 234, 255, 0.75);
+    font-family: 'Unageo', sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.player__artist {
+    font-size: 1.2em;
+    font-weight: 400;
+    color: rgba(234, 234, 255, 0.75);
+    margin: 0;
+    font-family: 'Unageo', sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .player {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .player__image {
+        margin: 0;
+    }
+
+    .player__content {
+        align-items: center;
+        width: 100%;
+    }
+
+    .player__info {
+        align-items: center;
+    }
+
+    .player__title {
+        font-size: 1.2em;
+    }
+
+    .player__artist {
+        font-size: 0.9em;
+    }
+
+    .player__controls {
+        width: 100%;
+    }
+}
