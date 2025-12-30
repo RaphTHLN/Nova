@@ -28,7 +28,7 @@ export const Greeting: React.FC<GreetingProps> = ({ userName = 'Raphaël' }) => 
   return (
     <div className="greeting">
       <p className="greeting-text">
-        {greeting} {userName} <span className="greeting-emoji">✨</span>
+        {greeting} {userName} <span className="greeting-emoji">👋🏻</span>
       </p>
     </div>
   );

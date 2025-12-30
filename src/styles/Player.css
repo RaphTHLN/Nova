@@ -34,7 +34,7 @@
 .player__content {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     height: 200px;
     flex-grow: 1;
     min-width: 0;

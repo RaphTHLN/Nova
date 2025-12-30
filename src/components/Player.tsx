@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatTime } from '../api';
 import { TrackData } from '../types';
+import { useOptionalDebug } from '../contexts/DebugContext';
 import '../styles/Player.css';
 
 interface PlayerProps {
@@ -11,6 +12,7 @@ interface PlayerProps {
 export const Player: React.FC<PlayerProps> = ({ trackData, onAlbumImageChange }) => {
   const [displayTime, setDisplayTime] = useState<number>(trackData.progress_ms || 0);
   const [isPlaying, setIsPlaying] = useState<boolean>(trackData.playing || false);
+  const debug = useOptionalDebug();
 
   useEffect(() => {
     if (trackData.playing && trackData.artist_image) {
@@ -19,6 +21,18 @@ export const Player: React.FC<PlayerProps> = ({ trackData, onAlbumImageChange })
       onAlbumImageChange(trackData.album_image);
     }
   }, [trackData.album_image, trackData.artist_image, trackData.playing, onAlbumImageChange]);
+
+  useEffect(() => {
+    if (trackData.error && debug?.debugMode && debug?.notificationsEnabled) {
+      debug.showPopUp({
+        type: 'error',
+        title: 'Erreur Player',
+        message: trackData.error,
+        duration: 4000,
+        sound: true,
+      });
+    }
+  }, [trackData.error, debug]);
 
   useEffect(() => {
     if (trackData.playing) {

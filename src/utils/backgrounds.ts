@@ -17,6 +17,18 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
     name: 'Méduses',
     url: '/backgrounds/Jellyfish.png',
     thumbnail: '/backgrounds/Jellyfish.png'
+  },
+  {
+    id: 'beach',
+    name: 'Plage du Mourillon',
+    url: 'https://cdn.pixabay.com/photo/2023/05/02/17/16/ocean-7965657_1280.jpg',
+    thumbnail: 'https://cdn.pixabay.com/photo/2023/05/02/17/16/ocean-7965657_1280.jpg'
+  },
+  {
+    id: 'neon',
+    name: 'Néons',
+    url: 'https://cdn.pixabay.com/photo/2012/03/09/13/47/neon-22534_1280.jpg',
+    thumbnail: 'https://cdn.pixabay.com/photo/2012/03/09/13/47/neon-22534_1280.jpg'
   }
 ];
 

@@ -9,7 +9,6 @@ export async function fetchTrackData(): Promise<TrackData> {
     }
     
     if (!response.ok) {
-      // Essayer de récupérer les détails de l'erreur depuis la réponse
       let errorMessage = `HTTP error! status: ${response.status}`;
       try {
         const errorData = await response.json();

@@ -19,7 +19,7 @@ export const Clock: React.FC = () => {
     
     const timeout = setTimeout(() => {
       updateClock();
-      const interval = setInterval(updateClock, 60000); // Update every minute
+      const interval = setInterval(updateClock, 60000);
       return () => clearInterval(interval);
     }, delayToNextMinute);
 

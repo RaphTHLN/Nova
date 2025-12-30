@@ -1,73 +1,101 @@
 import { useState, useEffect } from 'react';
 import '../styles/Weather.css';
+import { getWeatherSettings, fetchWeatherData } from '../utils/weatherSettings';
+import { useOptionalDebug } from '../contexts/DebugContext';
 
 interface WeatherData {
   temperature: number;
-  condition: string;
+  temperature_unit: string;
+  weather_description: string;
   icon: string;
-  isNight?: boolean;
+  wind_speed: number;
+  is_night?: boolean;
+  temperature_max?: number;
+  temperature_min?: number;
 }
 
 type WeatherIcon = 'sun' | 'rain' | 'wind' | 'night' | 'cloud' | 'cloud-sun';
 
-const getWeatherIcon = (condition: string, isNight: boolean = false): WeatherIcon => {
-  const hour = new Date().getHours();
-  const nightTime = hour >= 20 || hour < 6;
-  
-  if (nightTime || isNight) {
+const mapIconToType = (icon: string, isNight: boolean = false): WeatherIcon => {
+  // Mapper les icônes du backend vers le type local
+  if (isNight && icon !== 'rain' && icon !== 'cloud') {
     return 'night';
   }
   
-  const lowerCondition = condition.toLowerCase();
-  if (lowerCondition.includes('pluie') || lowerCondition.includes('rain')) {
-    return 'rain';
+  switch (icon) {
+    case 'sun':
+      return isNight ? 'night' : 'sun';
+    case 'rain':
+      return 'rain';
+    case 'wind':
+      return 'wind';
+    case 'night':
+      return 'night';
+    case 'cloud-sun':
+      return 'cloud-sun';
+    case 'cloud':
+      return 'cloud';
+    default:
+      return isNight ? 'night' : 'sun';
   }
-  if (lowerCondition.includes('vent') || lowerCondition.includes('wind')) {
-    return 'wind';
-  }
-  if (lowerCondition.includes('nuage') || lowerCondition.includes('cloud')) {
-    return 'cloud-sun';
-  }
-  return 'sun';
 };
 
 export const Weather: React.FC = () => {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const debug = useOptionalDebug();
 
   useEffect(() => {
-    // TODO: Implémenter l'appel API météo
-    // Pour l'instant, on simule des données
     const fetchWeather = async () => {
       try {
-        // Simuler un délai de chargement
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        // Données simulées - à remplacer par un vrai appel API
-        const hour = new Date().getHours();
-        const isNight = hour >= 20 || hour < 6;
-        
-        setWeather({
-          temperature: 20,
-          condition: isNight ? 'Nuit' : 'Ensoleillé',
-          icon: isNight ? 'night' : 'sun',
-          isNight
-        });
-        setLoading(false);
-      } catch (error) {
-        console.error('Erreur lors de la récupération de la météo:', error);
+        setLoading(true);
+
+        // Récupérer les paramètres météo
+        const settings = getWeatherSettings();
+
+        if (!settings.enableWeather || !settings.latitude || !settings.longitude) {
+          setLoading(false);
+          return;
+        }
+
+        // Appeler l'API
+        const data = await fetchWeatherData(
+          settings.latitude,
+          settings.longitude,
+          settings.temperatureUnit
+        );
+
+        setWeather(data);
+      } catch (err) {
+        console.error('Erreur lors de la récupération de la météo:', err);
+        if (debug?.debugMode && debug?.notificationsEnabled) {
+          const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
+          debug.showPopUp({
+            type: 'warning',
+            title: 'Erreur Météo',
+            message: errorMessage,
+            duration: 4000,
+            sound: true,
+          });
+        }
+      } finally {
         setLoading(false);
       }
     };
 
     fetchWeather();
+
+    // Rafraîchir la météo toutes les 10 minutes
+    const interval = setInterval(fetchWeather, 10 * 60 * 1000);
+
+    return () => clearInterval(interval);
   }, []);
 
   if (loading || !weather) {
     return null;
   }
 
-  const iconType = getWeatherIcon(weather.condition, weather.isNight);
+  const iconType = mapIconToType(weather.icon, weather.is_night);
 
   const renderIcon = () => {
     switch (iconType) {
@@ -127,7 +155,9 @@ export const Weather: React.FC = () => {
       <div className="weather-icon">
         {renderIcon()}
       </div>
-      <span className="weather-temperature">{weather.temperature}°C</span>
+      <span className="weather-temperature">
+        {weather.temperature}{weather.temperature_unit === 'celsius' ? '°C' : '°F'}
+      </span>
     </div>
   );
 };

@@ -37,7 +37,7 @@ html, body, #root {
     height: 100vh;
     padding: 50px;
     box-sizing: border-box;
-    background: radial-gradient(50.36% 111.8% at 0% 100%, #000 0%, rgba(0, 0, 0, 0.00) 100%);
+    background: radial-gradient(circle,rgba(2, 0, 169, 0) 0%, rgba(2, 0, 169, 0.5) 100%);
 }
 
 @media (max-width: 1024px) {
