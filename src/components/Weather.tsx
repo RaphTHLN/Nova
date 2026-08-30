@@ -17,7 +17,6 @@ interface WeatherData {
 type WeatherIcon = 'sun' | 'rain' | 'wind' | 'night' | 'cloud' | 'cloud-sun';
 
 const mapIconToType = (icon: string, isNight: boolean = false): WeatherIcon => {
-  // Mapper les icônes du backend vers le type local
   if (isNight && icon !== 'rain' && icon !== 'cloud') {
     return 'night';
   }
@@ -50,7 +49,6 @@ export const Weather: React.FC = () => {
       try {
         setLoading(true);
 
-        // Récupérer les paramètres météo
         const settings = getWeatherSettings();
 
         if (!settings.enableWeather || !settings.latitude || !settings.longitude) {
@@ -58,7 +56,6 @@ export const Weather: React.FC = () => {
           return;
         }
 
-        // Appeler l'API
         const data = await fetchWeatherData(
           settings.latitude,
           settings.longitude,

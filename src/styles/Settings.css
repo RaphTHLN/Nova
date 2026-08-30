@@ -366,6 +366,41 @@
 }
 
 /* API Keys styles */
+.alarm-config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.alarm-select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, rgba(234, 234, 255, 0.75) 50%), linear-gradient(135deg, rgba(234, 234, 255, 0.75) 50%, transparent 50%);
+    background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 40px;
+}
+
+.alarm-preview-button {
+    margin-top: 16px;
+    padding: 12px 18px;
+    background: rgba(234, 234, 255, 0.1);
+    border: 1px solid rgba(234, 234, 255, 0.4);
+    border-radius: 8px;
+    color: rgba(234, 234, 255, 0.9);
+    font-family: 'Unageo', sans-serif;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.alarm-preview-button:hover {
+    background: rgba(234, 234, 255, 0.18);
+    border-color: rgba(234, 234, 255, 0.7);
+    transform: translateY(-1px);
+}
+
 .api-key-input-group {
     margin-bottom: 20px;
 }

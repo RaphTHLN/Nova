@@ -16,6 +16,7 @@ import './styles/index.css';
 
 const REFRESH_INTERVAL = 5000; 
 const ERROR_RETRY_DELAY = 10000;
+const LOADING_DELAY = 3000;
 
 function App() {
   const [trackData, setTrackData] = useState<TrackData>({ playing: false });
@@ -27,6 +28,8 @@ function App() {
   const [debugMode, setDebugMode] = useState<boolean>(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(true);
   const { popups, showPopUp } = usePopUp();
+
+
 
   useKonamiCode(() => {
     setDebugMode(true);
@@ -52,31 +55,26 @@ function App() {
 
     const loadTrackData = async () => {
       try {
+        await new Promise(resolve => setTimeout(resolve, LOADING_DELAY));
         setIsLoading(false);
         setError(null);
         const data = await fetchTrackData();
         setTrackData(data);
-        
-        // Gestion des erreurs d'authentification
+
         if (data.error === 'No token found') {
           setError('Authentification requise. Redirection en cours...');
-          // Rediriger vers la page d'accueil pour déclencher l'OAuth
           window.location.href = '/';
           return;
         }
         
         if (data.playing && data.artist_image) {
-          // Prioritize artist image for background
           setBackgroundImage(data.artist_image);
         } else if (data.playing && data.album_image) {
-          // Fallback to album image if artist image is not available
           setBackgroundImage(data.album_image);
         } else {
-          // Pas de musique, utiliser le fond par défaut sélectionné
           setBackgroundImage('');
         }
         
-        // Réinitialiser l'intervalle normal en cas de succès
         if (intervalId) {
           clearInterval(intervalId);
         }
@@ -88,10 +86,8 @@ function App() {
         setTrackData({ playing: false, error: errorMessage });
         setBackgroundImage('');
         
-        // Si c'est une erreur de connexion, ne pas réessayer automatiquement
         const isConnectionError = errorMessage.includes('serveur backend') || errorMessage.includes('ECONNREFUSED');
         
-        // Afficher une popup d'erreur en debug mode
         if (debugMode && notificationsEnabled) {
           showPopUp({
             type: 'error',
@@ -103,7 +99,6 @@ function App() {
         }
         
         if (!isConnectionError) {
-          // En cas d'erreur autre que connexion, réessayer après un délai plus long
           if (intervalId) {
             clearInterval(intervalId);
           }
@@ -114,7 +109,6 @@ function App() {
             loadTrackData();
           }, ERROR_RETRY_DELAY);
         } else {
-          // Arrêter les tentatives si le serveur n'est pas disponible
           if (intervalId) {
             clearInterval(intervalId);
           }

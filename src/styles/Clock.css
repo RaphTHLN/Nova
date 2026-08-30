@@ -5,14 +5,59 @@
     font-size: 8em;
     font-weight: 700;
     line-height: 1;
-    margin: 0 0 50px 0;
+    margin: 0 0 12px 0;
     letter-spacing: -0.02em;
     min-height: 1em;
+}
+
+.alarm-status {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    background: rgba(234, 234, 255, 0.08);
+    border: 1px solid rgba(234, 234, 255, 0.3);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 50px;
+}
+
+.alarm-status-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(234, 234, 255, 0.9);
+    font-family: 'Unageo', sans-serif;
+    font-size: 0.82em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.alarm-status-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.alarm-status-time {
+    font-family: 'Unageo', sans-serif;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #EAEAFF;
+}
+
+.alarm-status-schedule {
+    font-family: 'Unageo', sans-serif;
+    font-size: 0.9em;
+    color: rgba(234, 234, 255, 0.75);
 }
 
 @media (max-width: 1024px) {
     .clock {
         font-size: 6em;
+        margin-bottom: 10px;
+    }
+
+    .alarm-status {
         margin-bottom: 40px;
     }
 }
@@ -20,6 +65,10 @@
 @media (max-width: 768px) {
     .clock {
         font-size: 4em;
+        margin-bottom: 8px;
+    }
+
+    .alarm-status {
         margin-bottom: 30px;
     }
 }
@@ -27,6 +76,11 @@
 @media (max-width: 480px) {
     .clock {
         font-size: 2.5em;
+        margin-bottom: 8px;
+    }
+
+    .alarm-status {
+        padding: 10px 12px;
         margin-bottom: 20px;
     }
 }
