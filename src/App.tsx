@@ -4,6 +4,7 @@ import { Clock } from './components/Clock';
 import { Greeting } from './components/Greeting';
 import { Player } from './components/Player';
 import { Settings } from './components/Settings';
+import { UpdatePopup } from './components/UpdatePopup';
 import { WatchNext } from './components/WatchNext';
 import { Weather } from './components/Weather';
 import { tv, getTrack, type Track } from './tv';
@@ -15,6 +16,8 @@ import { getUserName } from './utils/userSettings';
 import './styles/index.css';
 import './styles/glass.css';
 
+const DISMISSED_KEY = 'nova_dismissed_update';
+
 function App() {
   const [track, setTrack] = useState<Track>(getTrack);
   const [backgroundId, setBackgroundId] = useState<string>(getSavedBackground);
@@ -23,6 +26,9 @@ function App() {
   // Hauteur dont l'accueil est remonté pour montrer la grille d'applis.
   const [scroll, setScroll] = useState<number>(0);
   const [update, setUpdate] = useState<Update | null>(null);
+  const [isUpdating, setIsUpdating] = useState<boolean>(false);
+  // Version repoussée avec « Plus tard » : la popup ne revient que pour la suivante.
+  const [dismissed, setDismissed] = useState<string | null>(() => localStorage.getItem(DISMISSED_KEY));
   const [isAtRest, setIsAtRest] = useState<boolean>(true);
 
   useEffect(() => {
@@ -56,11 +62,25 @@ function App() {
     saveLauncherSettings(settings);
   };
 
+  const installUpdate = () => {
+    if (!update || isUpdating) return;
+    setIsUpdating(true);
+    tv?.installUpdate(update.url);
+    setTimeout(() => setIsUpdating(false), 60_000); // permet de réessayer après un échec
+  };
+
+  const dismissUpdate = useCallback(() => {
+    if (!update) return;
+    localStorage.setItem(DISMISSED_KEY, update.version);
+    setDismissed(update.version);
+  }, [update]);
+
   const closeSettings = useCallback(() => {
     setIsSettingsOpen(false);
+    dismissUpdate(); // les paramètres la proposent déjà en première ligne
     // Après le rendu : le bouton est inerte tant que les paramètres sont ouverts.
     setTimeout(() => document.querySelector<HTMLElement>('.settings-button')?.focus());
-  }, []);
+  }, [dismissUpdate]);
 
   const musicBackground = launcher.showPlayer && track.playing && !track.paused ? track.ambiance_image : undefined;
   const dimmed = !musicBackground && launcher.dimBackground;
@@ -115,8 +135,13 @@ function App() {
           background={backgroundId}
           onBackgroundChange={setBackgroundId}
           update={update}
+          isUpdating={isUpdating}
+          onInstallUpdate={installUpdate}
           onClose={closeSettings}
         />
+      )}
+      {update && update.version !== dismissed && !isSettingsOpen && (
+        <UpdatePopup version={update.version} isUpdating={isUpdating} onInstall={installUpdate} onClose={dismissUpdate} />
       )}
     </>
   );

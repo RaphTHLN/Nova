@@ -1,0 +1,46 @@
+.update-popup {
+    width: 460px;
+    padding: 32px;
+    border-radius: 30px;
+    color: #EAEAFF;
+    text-align: center;
+}
+
+.update-popup::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.update-popup h2 {
+    margin: 0 0 8px;
+    font-size: 1.6em;
+    font-weight: 600;
+}
+
+.update-popup p {
+    margin: 0 0 26px;
+    opacity: 0.8;
+}
+
+.update-popup__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.update-popup button {
+    padding: 14px;
+    background: rgba(234, 234, 255, 0.14);
+    border: 1px solid rgba(234, 234, 255, 0.25);
+    border-radius: 18px;
+    color: #EAEAFF;
+    font: 500 1.05em 'Unageo', sans-serif;
+    cursor: pointer;
+    transition: transform 0.2s ease-out;
+}
+
+.update-popup button:focus {
+    background: #FFF;
+    border-color: #FFF;
+    color: #181448;
+    transform: scale(1.05);
+}

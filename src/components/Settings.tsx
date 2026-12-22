@@ -15,6 +15,8 @@ interface SettingsProps {
   background: string;
   onBackgroundChange: (backgroundId: string) => void;
   update: Update | null;
+  isUpdating: boolean;
+  onInstallUpdate: () => void;
   onClose: () => void;
 }
 
@@ -114,12 +116,11 @@ const handleArrows = (e: React.KeyboardEvent<HTMLElement>) => {
   }
 };
 
-export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, background, onBackgroundChange, update, onClose }) => {
+export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, background, onBackgroundChange, update, isUpdating, onInstallUpdate, onClose }) => {
   const [page, setPage] = useState<Page>('root');
   const [name, setName] = useState(getUserName);
   const [weather, setWeather] = useState<WeatherSettings>(getWeatherSettings);
   const [screensaver, setScreensaver] = useState<number>(() => tv?.getScreensaver() ?? -1);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<City[] | null>(null);
   const [searchFailed, setSearchFailed] = useState(false);
@@ -174,13 +175,6 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
     setScreensaver(tv?.getScreensaver() ?? -1);
   };
 
-  const installUpdate = () => {
-    if (!update || isUpdating) return;
-    setIsUpdating(true);
-    tv?.installUpdate(update.url);
-    setTimeout(() => setIsUpdating(false), 60_000); // permet de réessayer après un échec
-  };
-
   const apps = sortApps(getApps(), launcher.order);
   const hiddenCount = apps.filter(app => launcher.hidden.includes(app.id)).length;
   const tileSize = TILE_SIZES.findIndex(size => size.id === launcher.tileSize);
@@ -200,7 +194,7 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
           {page === 'root' && (
             <>
               {update && (
-                <Row label={isUpdating ? 'Téléchargement…' : `Installer Nova ${update.version}`} summary="Mise à jour disponible" onClick={installUpdate} />
+                <Row label={isUpdating ? 'Téléchargement…' : `Installer Nova ${update.version}`} summary="Mise à jour disponible" onClick={onInstallUpdate} />
               )}
               <Row page="apps" label={TITLES.apps} onClick={() => goTo('apps')}
                 summary={`${apps.length} applis${hiddenCount ? `, ${hiddenCount} masquée${hiddenCount > 1 ? 's' : ''}` : ''}`} />

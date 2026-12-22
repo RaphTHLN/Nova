@@ -11,7 +11,7 @@
 - **Musique** : morceau en cours sur la télé (Spotify, etc.), contrôles, et fond aux couleurs de la pochette
 - **Continuer à regarder** : reprends les films et séries commencés, pour les applis qui les partagent avec Android (désactivable)
 - **Écran de veille** : tes fonds en plein écran, avec l'heure, la météo et la musique
-- **Mises à jour** : Nova signale les nouvelles releases et les installe, sans PC
+- **Mises à jour** : une popup signale les nouvelles releases, que Nova installe sans PC
 - **Météo** : partout dans le monde, sans clé d'API
 - **Personnalisation** : 27 fonds d'écran, taille des applis, nom affiché
 - **Raccourcis vers les réglages Android** : réseau, clavier, applications…

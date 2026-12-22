@@ -22,7 +22,7 @@ cp -r ../dist build/assets/www
 "$TOOLS/aapt2" compile --dir res -o build/res.zip
 "$TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM" --manifest AndroidManifest.xml \
   -A build/assets --min-sdk-version 26 --target-sdk-version 31 \
-  --version-code 7 --version-name 2.1.1 build/res.zip
+  --version-code 8 --version-name 2.1.2 build/res.zip
 # -parameters : sans noms de paramètres, d8 34 plante sur les classes internes compilées par un JDK 21+.
 javac --release 8 -parameters -Xlint:-options -cp "$PLATFORM" -d build/classes $(find src -name '*.java')
 "$TOOLS/d8" --min-api 26 --lib "$PLATFORM" --output build $(find build/classes -name '*.class')
