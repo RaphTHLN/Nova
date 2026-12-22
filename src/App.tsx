@@ -12,6 +12,7 @@ import { getSavedBackground, getBackgroundUrl, getBlurredBackgroundUrl } from '.
 import { COLUMNS, getLauncherSettings, saveLauncherSettings, type LauncherSettings } from './utils/launcherSettings';
 import { findUpdate, type Update } from './utils/updates';
 import { repeat } from './utils/repeat';
+import { applyTint } from './utils/tint';
 import { getUserName } from './utils/userSettings';
 import './styles/index.css';
 import './styles/glass.css';
@@ -86,10 +87,11 @@ function App() {
   const dimmed = !musicBackground && launcher.dimBackground;
   // L'ambiance de la pochette est déjà floue ; les fonds ont une version floue toute prête.
   const blurredUrl = musicBackground ?? getBlurredBackgroundUrl(backgroundId);
+  useEffect(() => applyTint(blurredUrl), [blurredUrl]);
   const homeStyle = {
     '--glass-image': isAtRest ? `url(${blurredUrl})` : 'none',
     '--glass-dim': dimmed && isAtRest ? 'rgba(0, 0, 0, 0.4)' : 'transparent',
-    '--glass-veil': isAtRest ? 'rgba(2, 0, 169, 0.5)' : 'transparent',
+    '--glass-veil': isAtRest ? 'rgba(var(--tint), 0.5)' : 'transparent',
     transform: scroll ? `translateY(${-scroll}px)` : undefined,
   } as React.CSSProperties;
 
