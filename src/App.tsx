@@ -10,6 +10,7 @@ import { tv, getTrack, type Track } from './tv';
 import { getSavedBackground, getBackgroundUrl, getBlurredBackgroundUrl } from './utils/backgrounds';
 import { COLUMNS, getLauncherSettings, saveLauncherSettings, type LauncherSettings } from './utils/launcherSettings';
 import { findUpdate, type Update } from './utils/updates';
+import { repeat } from './utils/repeat';
 import { getUserName } from './utils/userSettings';
 import './styles/index.css';
 import './styles/glass.css';
@@ -35,12 +36,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const check = () => {
-      if (tv) findUpdate(tv.version()).then(setUpdate).catch(error => console.error('Recherche de mise à jour :', error));
-    };
-    check();
-    const interval = setInterval(check, 12 * 60 * 60 * 1000);
-    return () => clearInterval(interval);
+    if (!tv) return;
+    const version = tv.version();
+    return repeat(async () => setUpdate(await findUpdate(version)), 12 * 60 * 60 * 1000);
   }, []);
 
   // Le fond du verre n'est aligné sur l'écran qu'une fois le glissement (0,35 s) terminé.

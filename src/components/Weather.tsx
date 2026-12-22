@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import '../styles/Weather.css';
+import { repeat } from '../utils/repeat';
 import { getWeatherSettings, fetchWeather, type WeatherData } from '../utils/weatherSettings';
 
 export const Weather: React.FC<{ settingsOpen: boolean }> = ({ settingsOpen }) => {
@@ -12,16 +13,9 @@ export const Weather: React.FC<{ settingsOpen: boolean }> = ({ settingsOpen }) =
         setWeather(null);
         return;
       }
-      try {
-        setWeather(await fetchWeather(settings.latitude, settings.longitude, settings.temperatureUnit));
-      } catch (error) {
-        console.error('Erreur lors de la récupération de la météo:', error);
-      }
+      setWeather(await fetchWeather(settings.latitude, settings.longitude, settings.temperatureUnit));
     };
-
-    refresh();
-    const interval = setInterval(refresh, 10 * 60 * 1000);
-    return () => clearInterval(interval);
+    return repeat(refresh, 10 * 60 * 1000);
     // Relance aussi à la fermeture des paramètres, pour appliquer la nouvelle ville.
   }, [settingsOpen]);
 
