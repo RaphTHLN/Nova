@@ -139,13 +139,13 @@
 }
 
 .tvs-wallpapers {
-    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     margin-bottom: 12px;
 }
 
 .tvs-wallpaper {
-    flex: 1;
     aspect-ratio: 16 / 10;
     padding: 0;
     background-color: rgba(234, 234, 255, 0.1);

@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { tv, getApps } from '../tv';
 import { sortApps, type LauncherSettings } from '../utils/launcherSettings';
-import { BACKGROUND_OPTIONS, saveBackground } from '../utils/backgrounds';
+import { BACKGROUND_OPTIONS, getThumbnailUrl, saveBackground } from '../utils/backgrounds';
+import type { Update } from '../utils/updates';
 import { getUserName, saveUserName } from '../utils/userSettings';
 import { getWeatherSettings, searchCities, updateWeatherSettings, type City, type WeatherSettings } from '../utils/weatherSettings';
 import '../styles/Settings.css';
 
-type Page = 'root' | 'apps' | 'look' | 'weather' | 'system' | 'about';
+type Page = 'root' | 'apps' | 'wallpaper' | 'look' | 'weather' | 'system' | 'about';
 
 interface SettingsProps {
   launcher: LauncherSettings;
   onLauncherChange: (settings: LauncherSettings) => void;
   background: string;
   onBackgroundChange: (backgroundId: string) => void;
+  update: Update | null;
   onClose: () => void;
 }
 
 const TITLES: Record<Page, string> = {
   root: 'Paramètres',
   apps: 'Applications',
+  wallpaper: "Fonds d'écran",
   look: 'Personnalisation',
   weather: 'Météo',
   system: 'Réglages Android',
@@ -27,6 +30,7 @@ const TITLES: Record<Page, string> = {
 
 const ICONS: Partial<Record<Page, string>> = {
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  wallpaper: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9v.01',
   look: 'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',
   weather: 'M17 19H7a4 4 0 1 1 1-7.9A5.5 5.5 0 0 1 18.5 12 3.5 3.5 0 0 1 17 19z',
   system: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
@@ -38,6 +42,13 @@ const TILE_SIZES: { id: LauncherSettings['tileSize']; name: string }[] = [
   { id: 'medium', name: 'Normale' },
   { id: 'large', name: 'Grande' },
 ];
+
+const WALLPAPERS_PER_ROW = 3;
+const WALLPAPER_ROWS = Array.from({ length: Math.ceil(BACKGROUND_OPTIONS.length / WALLPAPERS_PER_ROW) }, (_, row) =>
+  BACKGROUND_OPTIONS.slice(row * WALLPAPERS_PER_ROW, (row + 1) * WALLPAPERS_PER_ROW));
+
+/** Minutes d'inactivité avant l'écran de veille ; 0 : celui de la télé. */
+const SCREENSAVER_DELAYS = [0, 5, 10, 30];
 
 const SYSTEM_SCREENS = [
   { action: 'WIFI_SETTINGS', name: 'Réseau et Wi-Fi' },
@@ -103,10 +114,12 @@ const handleArrows = (e: React.KeyboardEvent<HTMLElement>) => {
   }
 };
 
-export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, background, onBackgroundChange, onClose }) => {
+export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, background, onBackgroundChange, update, onClose }) => {
   const [page, setPage] = useState<Page>('root');
   const [name, setName] = useState(getUserName);
   const [weather, setWeather] = useState<WeatherSettings>(getWeatherSettings);
+  const [screensaver, setScreensaver] = useState<number>(() => tv?.getScreensaver() ?? -1);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<City[] | null>(null);
   const [searchFailed, setSearchFailed] = useState(false);
@@ -121,6 +134,7 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
   // En remontant, on retrouve la ligne d'où l'on vient.
   useEffect(() => {
     const target = panel.current?.querySelector<HTMLElement>(`[data-page="${previousPage.current}"]`)
+      ?? panel.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
       ?? panel.current?.querySelector<HTMLElement>('.tvs-row button');
     target?.focus();
   }, [page]);
@@ -154,6 +168,19 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
   const change = (updates: Partial<LauncherSettings>) => onLauncherChange({ ...launcher, ...updates });
   const changeWeather = (updates: Partial<WeatherSettings>) => setWeather(updateWeatherSettings(updates));
 
+  const changeScreensaver = () => {
+    const next = SCREENSAVER_DELAYS[(SCREENSAVER_DELAYS.indexOf(screensaver) + 1) % SCREENSAVER_DELAYS.length];
+    tv?.setScreensaver(next);
+    setScreensaver(tv?.getScreensaver() ?? -1);
+  };
+
+  const installUpdate = () => {
+    if (!update || isUpdating) return;
+    setIsUpdating(true);
+    tv?.installUpdate(update.url);
+    setTimeout(() => setIsUpdating(false), 60_000); // permet de réessayer après un échec
+  };
+
   const apps = sortApps(getApps(), launcher.order);
   const hiddenCount = apps.filter(app => launcher.hidden.includes(app.id)).length;
   const tileSize = TILE_SIZES.findIndex(size => size.id === launcher.tileSize);
@@ -172,9 +199,14 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
         <div className="tvs-list" key={page}>
           {page === 'root' && (
             <>
+              {update && (
+                <Row label={isUpdating ? 'Téléchargement…' : `Installer Nova ${update.version}`} summary="Mise à jour disponible" onClick={installUpdate} />
+              )}
               <Row page="apps" label={TITLES.apps} onClick={() => goTo('apps')}
                 summary={`${apps.length} applis${hiddenCount ? `, ${hiddenCount} masquée${hiddenCount > 1 ? 's' : ''}` : ''}`} />
-              <Row page="look" label={TITLES.look} onClick={() => goTo('look')} summary="Fond d'écran, nom, taille des applis" />
+              <Row page="wallpaper" label={TITLES.wallpaper} onClick={() => goTo('wallpaper')}
+                summary={BACKGROUND_OPTIONS.find(option => option.id === background)?.name} />
+              <Row page="look" label={TITLES.look} onClick={() => goTo('look')} summary="Affichage, écran de veille, nom" />
               <Row page="weather" label={TITLES.weather} onClick={() => goTo('weather')}
                 summary={weather.enableWeather ? weather.locationName : 'Désactivée'} />
               <Row page="system" label={TITLES.system} onClick={() => goTo('system')} summary="Wi-Fi, clavier, applications…" />
@@ -208,29 +240,37 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
             );
           })}
 
+          {page === 'wallpaper' && WALLPAPER_ROWS.map(options => (
+            <div className="tvs-row tvs-wallpapers" key={options[0].id}>
+              {options.map(option => (
+                <button
+                  key={option.id}
+                  className="tvs-wallpaper"
+                  style={{ backgroundImage: `url(${getThumbnailUrl(option.id)})` }}
+                  aria-label={option.name}
+                  aria-pressed={option.id === background}
+                  onClick={() => {
+                    saveBackground(option.id);
+                    onBackgroundChange(option.id);
+                  }}
+                />
+              ))}
+            </div>
+          ))}
+
           {page === 'look' && (
             <>
-              <div className="tvs-row tvs-wallpapers">
-                {BACKGROUND_OPTIONS.map(option => (
-                  <button
-                    key={option.id}
-                    className="tvs-wallpaper"
-                    style={{ backgroundImage: `url(${option.thumbnail || option.url})` }}
-                    aria-label={`Fond ${option.name}`}
-                    aria-pressed={option.id === background}
-                    onClick={() => {
-                      saveBackground(option.id);
-                      onBackgroundChange(option.id);
-                    }}
-                  />
-                ))}
-              </div>
               <Row label="Assombrir le fond" summary="Rend le texte plus lisible" checked={launcher.dimBackground}
                 onClick={() => change({ dimBackground: !launcher.dimBackground })} />
               <Row label="Taille des applis" summary={TILE_SIZES[tileSize]?.name}
                 onClick={() => change({ tileSize: TILE_SIZES[(tileSize + 1) % TILE_SIZES.length].id })} />
               <Row label="Lecteur de musique" summary="Affiche ce qui joue sur la télé" checked={launcher.showPlayer}
                 onClick={() => change({ showPlayer: !launcher.showPlayer })} />
+              <Row label="Continuer à regarder" summary="Films et séries commencés" checked={launcher.showWatchNext}
+                onClick={() => change({ showWatchNext: !launcher.showWatchNext })} />
+              <Row label="Écran de veille Nova" onClick={changeScreensaver}
+                summary={screensaver < 0 ? 'Autorisation à donner avec adb, voir le README'
+                  : screensaver === 0 ? 'Désactivé' : `Après ${screensaver} minutes`} />
               <label className="tvs-row tvs-field">
                 <span>Votre nom</span>
                 <input

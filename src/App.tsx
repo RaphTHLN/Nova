@@ -4,10 +4,12 @@ import { Clock } from './components/Clock';
 import { Greeting } from './components/Greeting';
 import { Player } from './components/Player';
 import { Settings } from './components/Settings';
+import { WatchNext } from './components/WatchNext';
 import { Weather } from './components/Weather';
-import { getTrack, type Track } from './tv';
+import { tv, getTrack, type Track } from './tv';
 import { getSavedBackground, getBackgroundUrl, getBlurredBackgroundUrl } from './utils/backgrounds';
 import { COLUMNS, getLauncherSettings, saveLauncherSettings, type LauncherSettings } from './utils/launcherSettings';
+import { findUpdate, type Update } from './utils/updates';
 import { getUserName } from './utils/userSettings';
 import './styles/index.css';
 import './styles/glass.css';
@@ -19,10 +21,25 @@ function App() {
   const [launcher, setLauncher] = useState<LauncherSettings>(getLauncherSettings);
   // Hauteur dont l'accueil est remonté pour montrer la grille d'applis.
   const [scroll, setScroll] = useState<number>(0);
+  const [update, setUpdate] = useState<Update | null>(null);
   const [isAtRest, setIsAtRest] = useState<boolean>(true);
 
   useEffect(() => {
-    const interval = setInterval(() => setTrack(getTrack()), 1000);
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      const next = getTrack();
+      // Même morceau, même état : garder l'ancien objet évite de tout redessiner chaque seconde.
+      setTrack(current => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const check = () => {
+      if (tv) findUpdate(tv.version()).then(setUpdate).catch(error => console.error('Recherche de mise à jour :', error));
+    };
+    check();
+    const interval = setInterval(check, 12 * 60 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -70,14 +87,13 @@ function App() {
       />
       <main className="home" style={homeStyle} {...(isSettingsOpen ? { inert: '' } : {})}>
         <Greeting userName={getUserName()} />
+        {launcher.showPlayer && <Player track={track} />}
         <Weather settingsOpen={isSettingsOpen} />
-        <div className="hero">
-          <Clock />
-          {launcher.showPlayer && <Player track={track} />}
-        </div>
+        <Clock />
+        {launcher.showWatchNext && <WatchNext />}
         <Apps launcher={launcher} onLauncherChange={handleLauncherChange} onScroll={setScroll}>
           <button
-            className="settings-button"
+            className={`settings-button ${update ? 'settings-button--update' : ''}`}
             onClick={() => setIsSettingsOpen(true)}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowLeft') return;
@@ -85,7 +101,7 @@ function App() {
               // Dernière appli du dock
               [...document.querySelectorAll<HTMLElement>('.apps__tile')].slice(0, COLUMNS[launcher.tileSize]).pop()?.focus();
             }}
-            aria-label="Ouvrir les paramètres"
+            aria-label={update ? 'Ouvrir les paramètres, mise à jour disponible' : 'Ouvrir les paramètres'}
           >
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="3" stroke="rgba(234, 234, 255, 0.75)" strokeWidth="1.5"/>
@@ -100,6 +116,7 @@ function App() {
           onLauncherChange={handleLauncherChange}
           background={backgroundId}
           onBackgroundChange={setBackgroundId}
+          update={update}
           onClose={closeSettings}
         />
       )}

@@ -1,12 +1,12 @@
 {
   "name": "nova-tv",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "test": "node --test src/utils/launcherSettings.test.mjs",
+    "test": "node --test src/utils/*.test.mjs",
     "apk": "./android/build.sh"
   },
   "dependencies": {

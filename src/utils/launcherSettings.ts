@@ -6,6 +6,7 @@ export interface LauncherSettings {
   tileSize: 'small' | 'medium' | 'large';
   dimBackground: boolean;
   showPlayer: boolean;
+  showWatchNext: boolean;
 }
 
 /** Applis par rangée. */
@@ -19,6 +20,7 @@ const DEFAULT_SETTINGS: LauncherSettings = {
   tileSize: 'medium',
   dimBackground: false,
   showPlayer: true,
+  showWatchNext: true,
 };
 
 export function getLauncherSettings(): LauncherSettings {

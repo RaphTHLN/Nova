@@ -11,8 +11,15 @@ export interface Track {
   album_image?: string;
   /** Pochette floutée et assombrie, pour le fond. */
   ambiance_image?: string;
-  progress_ms?: number;
-  duration_ms?: number;
+}
+
+export interface Program {
+  id: string;
+  title: string;
+  episode?: string;
+  image?: string;
+  /** De 0 à 1 */
+  progress: number;
 }
 
 interface NovaTv {
@@ -23,6 +30,13 @@ interface NovaTv {
   /** Ouvre android.settings.<action>, ou les réglages généraux si l'écran n'existe pas. */
   openSettings(action: string): void;
   appInfo(id: string): void;
+  getWatchNext(): string;
+  askWatchNext(): void;
+  openWatchNext(id: string): void;
+  /** Délai en minutes, 0 si désactivé, -1 si l'autorisation manque. */
+  getScreensaver(): number;
+  setScreensaver(minutes: number): void;
+  installUpdate(url: string): void;
   version(): string;
 }
 
@@ -30,4 +44,5 @@ interface NovaTv {
 export const tv = (window as Window & { NovaTv?: NovaTv }).NovaTv;
 
 export const getApps = (): TvApp[] => (tv ? JSON.parse(tv.getApps()) : []);
+export const getWatchNext = (): Program[] => (tv ? JSON.parse(tv.getWatchNext()) : []);
 export const getTrack = (): Track => (tv ? JSON.parse(tv.getTrack()) : { playing: false });

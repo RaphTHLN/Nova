@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.nova.launcher">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Continuer à regarder -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Mises à jour depuis Nova -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Choix de l'écran de veille ; ne s'accorde qu'avec adb. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -34,5 +40,13 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <service android:name=".NovaDream" android:exported="true" android:label="Nova" android:icon="@mipmap/icon"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".Updater" android:exported="false" />
     </application>
 </manifest>

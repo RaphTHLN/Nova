@@ -1,64 +1,60 @@
-.hero {
-    align-self: stretch;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 40px;
-}
-
+/* Centré par les marges : une transformation décalerait le fond fixe du verre. */
 .player {
-    width: 480px;
-    flex-shrink: 0;
-    display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 14px 20px;
-    padding: 18px;
-    border-radius: 30px;
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    max-width: 480px;
+    height: 52px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+    border-radius: 26px;
 }
 
 .player__cover {
-    width: 130px;
-    height: 130px;
-    border-radius: 18px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
     background: rgba(234, 234, 255, 0.1) center / cover;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
-.player__body {
+.player__track {
     min-width: 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
+    line-height: 1.2;
 }
 
-.player__title,
-.player__artist {
-    margin: 0;
+.player__track > * {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.player__title {
-    font-size: 1.45em;
+.player__track strong {
     font-weight: 600;
-    line-height: 1.3;
 }
 
-.player__artist {
-    font-size: 1.05em;
+.player__track span {
+    font-size: 0.85em;
     opacity: 0.8;
 }
 
 .player__controls {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: auto;
+    gap: 6px;
+    margin-left: 8px;
 }
 
 .player__button {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,39 +68,6 @@
 }
 
 .player__button svg {
-    width: 20px;
-    height: 20px;
-}
-
-.player__button--main {
-    width: 56px;
-    height: 56px;
-}
-
-.player__button--main svg {
-    width: 26px;
-    height: 26px;
-}
-
-.player__progress {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.85em;
-    font-variant-numeric: tabular-nums;
-}
-
-.player__bar {
-    flex: 1;
-    height: 5px;
-    border-radius: 3px;
-    background: rgba(234, 234, 255, 0.25);
-    overflow: hidden;
-}
-
-.player__bar > div {
-    height: 100%;
-    border-radius: 3px;
-    background: #EAEAFF;
+    width: 18px;
+    height: 18px;
 }

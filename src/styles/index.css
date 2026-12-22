@@ -92,7 +92,7 @@ button:focus {
 }
 
 .settings-button:focus,
-.tv-player__button:focus {
+.player__button:focus {
     background: #FFF;
     border-color: #FFF;
     color: #181448;
@@ -108,4 +108,16 @@ input:focus,
 .tvs-wallpaper:focus {
     outline: 3px solid #FFF;
     outline-offset: 2px;
+}
+
+/* Pastille : une mise à jour attend dans les paramètres. */
+.settings-button--update::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #FF5A7A;
 }

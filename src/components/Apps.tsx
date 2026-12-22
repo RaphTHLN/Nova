@@ -78,7 +78,7 @@ export const Apps: React.FC<AppsProps> = ({ launcher, onLauncherChange, onScroll
       if (activeId) {
         closeMenu();
         setMovingId(null);
-      } else if (document.activeElement?.matches('.apps__tile')) {
+      } else if (document.activeElement?.closest('.home')) {
         tileOf(visibleApps[0]?.id)?.focus();
       }
     };
@@ -156,7 +156,8 @@ export const Apps: React.FC<AppsProps> = ({ launcher, onLauncherChange, onScroll
       if (next >= 0 && next <= last && row(next) === row(index)) target = tileOf(visibleApps[next].id);
       else if (step === 1 && row(index) === 0) target = document.querySelector<HTMLElement>('.settings-button');
     } else if (index + step < 0) {
-      target = document.querySelector<HTMLElement>('.player__button--main');
+      const cards = document.querySelectorAll<HTMLElement>('.watch-next__card');
+      target = cards[Math.min(index, cards.length - 1)] ?? document.querySelector<HTMLElement>('.player__button--main');
     } else if (row(index + step) <= row(last)) {
       target = tileOf(visibleApps[Math.min(index + step, last)].id);
     }

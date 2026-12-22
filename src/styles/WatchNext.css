@@ -1,0 +1,72 @@
+.watch-next {
+    margin-top: 16px;
+}
+
+.watch-next__heading {
+    margin: 0 0 8px;
+    font-size: 1em;
+    font-weight: 500;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Six cartes au plus : elles tiennent toutes à l'écran. */
+.watch-next__row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+.watch-next__card {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: flex-end;
+    padding: 0;
+    background: rgba(24, 20, 72, 0.6) center / cover;
+    border: 1px solid rgba(234, 234, 255, 0.28);
+    border-radius: 16px;
+    color: #FFF;
+    font: 500 0.85em 'Unageo', sans-serif;
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease-out;
+}
+
+.watch-next__card:focus {
+    transform: scale(1.1);
+    border-color: #FFF;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    z-index: 1;
+}
+
+.watch-next__text {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 12px 13px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+}
+
+.watch-next__text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.watch-next__progress {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 7px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+}
+
+.watch-next__progress > span {
+    display: block;
+    height: 100%;
+    background: #FFF;
+}

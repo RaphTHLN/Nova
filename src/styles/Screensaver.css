@@ -1,0 +1,70 @@
+.screensaver {
+    height: 100vh;
+    padding: 60px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+.screensaver--reverse {
+    flex-direction: row-reverse;
+}
+
+.screensaver__slide {
+    position: fixed;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+    animation: screensaverFade 3s ease-in-out, screensaverZoom 120s linear forwards;
+    z-index: -1;
+}
+
+@keyframes screensaverFade {
+    from { opacity: 0; }
+}
+
+@keyframes screensaverZoom {
+    to { transform: scale(1.2); }
+}
+
+.screensaver__time {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+}
+
+.screensaver .clock {
+    margin: 0;
+}
+
+.screensaver .weather-widget {
+    position: static;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+}
+
+.screensaver__track {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: 440px;
+}
+
+.screensaver__track img {
+    width: 84px;
+    height: 84px;
+    border-radius: 14px;
+}
+
+.screensaver__track div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.screensaver__track strong {
+    font-size: 1.25em;
+}
