@@ -1,13 +1,17 @@
 .greeting {
     position: absolute;
-    top: 50px;
+    top: 40px;
     left: 50px;
-    z-index: 10;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    border-radius: 26px;
 }
 
 .greeting-text {
     font-family: 'Unageo', sans-serif;
-    font-size: 1.5em;
+    font-size: 1.3em;
     font-weight: 400;
     color: #EAEAFF;
     margin: 0;
@@ -16,7 +20,8 @@
 
 .greeting-emoji {
     display: inline-block;
-    animation: sparkle 2s ease-in-out infinite;
+    /* Pas d'animation sans fin : la télé redessinerait en continu. */
+    animation: sparkle 2s ease-in-out 3;
 }
 
 @keyframes sparkle {
@@ -29,26 +34,3 @@
         transform: scale(1.1);
     }
 }
-
-@media (max-width: 768px) {
-    .greeting {
-        top: 30px;
-        left: 30px;
-    }
-
-    .greeting-text {
-        font-size: 1.2em;
-    }
-}
-
-@media (max-width: 480px) {
-    .greeting {
-        top: 20px;
-        left: 20px;
-    }
-
-    .greeting-text {
-        font-size: 1em;
-    }
-}
-

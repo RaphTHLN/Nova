@@ -21,14 +21,14 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
   {
     id: 'beach',
     name: 'Plage du Mourillon',
-    url: 'https://cdn.pixabay.com/photo/2023/05/02/17/16/ocean-7965657_1280.jpg',
-    thumbnail: 'https://cdn.pixabay.com/photo/2023/05/02/17/16/ocean-7965657_1280.jpg'
+    url: '/backgrounds/Beach.jpg',
+    thumbnail: '/backgrounds/Beach.jpg'
   },
   {
     id: 'neon',
     name: 'Néons',
-    url: 'https://cdn.pixabay.com/photo/2012/03/09/13/47/neon-22534_1280.jpg',
-    thumbnail: 'https://cdn.pixabay.com/photo/2012/03/09/13/47/neon-22534_1280.jpg'
+    url: '/backgrounds/Neon.jpg',
+    thumbnail: '/backgrounds/Neon.jpg'
   }
 ];
 
@@ -54,3 +54,6 @@ export const getBackgroundUrl = (backgroundId: string): string => {
   return background ? background.url : BACKGROUND_OPTIONS[0].url;
 };
 
+/** Version floue du fond, préparée dans public/backgrounds/blur (magick <fond> -resize 480x -blur 0x7.5 -modulate 100,130). */
+export const getBlurredBackgroundUrl = (backgroundId: string): string =>
+  getBackgroundUrl(backgroundId).replace(/^\/backgrounds\/(\w+)\.\w+$/, '/backgrounds/blur/$1.jpg');

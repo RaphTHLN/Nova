@@ -1,0 +1,138 @@
+/* La première rangée est posée sur le verre du dock, les suivantes continuent la même grille en dessous. */
+.dock {
+    /* 100px de marges d'écran, 124px pour les bords du dock et le bouton paramètres */
+    --tile-width: calc((100vw - 224px - (var(--columns) - 1) * 22px) / var(--columns));
+    --tile-height: calc(var(--tile-width) * 9 / 16);
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: calc(var(--tile-height) + 62px);
+    margin-top: 26px;
+    border-radius: 36px;
+}
+
+.dock .settings-button {
+    top: calc(20px + var(--tile-height) / 2 - 28px);
+    right: 24px;
+}
+
+.apps {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--tile-width));
+    gap: 62px 22px;
+}
+
+.apps__tile {
+    position: relative;
+    height: var(--tile-height);
+    padding: 0;
+    background: none;
+    border: none;
+    color: #EAEAFF;
+    font: 500 1em 'Unageo', sans-serif;
+    cursor: pointer;
+    transition: transform 0.2s ease-out, opacity 0.2s ease;
+}
+
+.apps__banner {
+    display: block;
+    height: 100%;
+    border-radius: 18px;
+    background: rgba(234, 234, 255, 0.1) center / cover;
+    overflow: hidden;
+}
+
+/* Reflet de l'appli ciblée. */
+.apps__banner::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.apps__name {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: -20px;
+    right: -20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.apps__tile:focus,
+.apps__tile--active {
+    outline: none;
+    transform: scale(1.13);
+    z-index: 1;
+}
+
+.apps__tile:focus .apps__banner,
+.apps__tile--active .apps__banner {
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+.apps__tile:focus .apps__banner::after,
+.apps__tile--active .apps__banner::after,
+.apps__tile:focus .apps__name,
+.apps__tile--active .apps__name {
+    opacity: 1;
+}
+
+.apps--editing .apps__tile:not(.apps__tile--active) {
+    opacity: 0.4;
+}
+
+.apps__tile--moving::before,
+.apps__tile--moving::after {
+    content: '‹';
+    position: absolute;
+    top: 50%;
+    left: -13px;
+    width: 26px;
+    height: 26px;
+    margin-top: -13px;
+    border-radius: 50%;
+    background: #EAEAFF;
+    color: #181448;
+    font: 700 20px/22px sans-serif;
+    z-index: 1;
+}
+
+.apps__tile--moving::after {
+    content: '›';
+    left: auto;
+    right: -13px;
+}
+
+.apps__menu {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 26px;
+    z-index: 20;
+    animation: fadeIn 0.15s ease;
+}
+
+.apps__menu .tvs-item {
+    flex: none;
+    min-height: 48px;
+    font-size: 1.05em;
+}
+
+.apps__menu-title {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 0.9em;
+    opacity: 0.75;
+}

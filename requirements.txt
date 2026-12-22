@@ -1,6 +1,0 @@
-Flask
-Flask-CORS
-spotipy
-python-dotenv
-playwright
-requests

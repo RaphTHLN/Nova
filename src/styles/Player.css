@@ -1,157 +1,110 @@
+.hero {
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+}
+
 .player {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    width: 500px;
-    max-width: 90%;
-    padding: 0;
-    background: transparent;
-    gap: 20px;
-}
-
-.player__image {
-    width: 200px;
-    height: 200px;
-    aspect-ratio: 1 / 1;
-    background-size: cover;
-    background-position: center;
-    border-radius: 30px;
-    background-color: rgba(234, 234, 255, 0.1);
+    width: 480px;
     flex-shrink: 0;
-    animation: fadeIn 0.5s ease-in-out;
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 14px 20px;
+    padding: 18px;
+    border-radius: 30px;
+}
+
+.player__cover {
+    width: 130px;
+    height: 130px;
+    border-radius: 18px;
+    background: rgba(234, 234, 255, 0.1) center / cover;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.player__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.player__title,
+.player__artist {
+    margin: 0;
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0.8;
-    }
-    to {
-        opacity: 1;
-    }
+.player__title {
+    font-size: 1.45em;
+    font-weight: 600;
+    line-height: 1.3;
 }
 
-.player__content {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    height: 200px;
-    flex-grow: 1;
-    min-width: 0;
-}
-
-.player__info {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 20px;
-    min-width: 0;
+.player__artist {
+    font-size: 1.05em;
+    opacity: 0.8;
 }
 
 .player__controls {
     display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 8px;
-}
-
-.player__times {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    font-size: 0.9em;
-    color: rgba(234, 234, 255, 0.75);
-    font-family: 'Unageo', sans-serif;
-    margin-bottom: 4px;
+    gap: 14px;
+    margin-top: auto;
 }
 
-.player__time-current,
-.player__time-end {
-    font-family: 'Unageo', sans-serif;
-    font-size: 0.9em;
-    font-weight: 400;
-    color: rgba(234, 234, 255, 0.75);
-}
-
-.player__progress-container {
-    width: 100%;
-    height: 2px;
-    background: rgba(234, 234, 255, 0.3);
-    border-radius: 1px;
-    position: relative;
-    cursor: pointer;
-}
-
-.player__progress-track {
-    height: 100%;
-    background: rgba(234, 234, 255, 0.75);
-    border-radius: 1px;
-    position: relative;
-    transition: width 0.1s linear;
-}
-
-.player__progress-thumb {
-    position: absolute;
-    right: -6px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 12px;
-    height: 12px;
-    background: rgba(234, 234, 255, 0.75);
+.player__button {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: rgba(234, 234, 255, 0.14);
+    border: 1px solid rgba(234, 234, 255, 0.25);
     border-radius: 50%;
-    box-shadow: 0 0 0 2px rgba(234, 234, 255, 0.2);
+    color: #EAEAFF;
+    cursor: pointer;
+    transition: transform 0.2s ease-out;
 }
 
-.player__title {
-    font-size: 1.8em;
-    font-weight: 500;
-    margin: 0 0 8px 0;
-    color: rgba(234, 234, 255, 0.75);
-    font-family: 'Unageo', sans-serif;
+.player__button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.player__button--main {
+    width: 56px;
+    height: 56px;
+}
+
+.player__button--main svg {
+    width: 26px;
+    height: 26px;
+}
+
+.player__progress {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+}
+
+.player__bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(234, 234, 255, 0.25);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
-.player__artist {
-    font-size: 1.2em;
-    font-weight: 400;
-    color: rgba(234, 234, 255, 0.75);
-    margin: 0;
-    font-family: 'Unageo', sans-serif;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-@media (max-width: 768px) {
-    .player {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .player__image {
-        margin: 0;
-    }
-
-    .player__content {
-        align-items: center;
-        width: 100%;
-    }
-
-    .player__info {
-        align-items: center;
-    }
-
-    .player__title {
-        font-size: 1.2em;
-    }
-
-    .player__artist {
-        font-size: 0.9em;
-    }
-
-    .player__controls {
-        width: 100%;
-    }
+.player__bar > div {
+    height: 100%;
+    border-radius: 3px;
+    background: #EAEAFF;
 }

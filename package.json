@@ -1,20 +1,17 @@
 {
-  "name": "nova-client",
+  "name": "nova-tv",
   "private": true,
-  "version": "0.0.1",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "test": "node --test src/utils/launcherSettings.test.mjs",
+    "apk": "./android/build.sh"
   },
   "dependencies": {
     "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "recharts": "^2.8.0",
-    "i18next": "^23.7.6",
-    "i18next-browser-languagedetector": "^7.2.0",
-    "react-i18next": "^13.5.0"
+    "react-dom": "^18.3.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
@@ -22,5 +19,6 @@
     "@vitejs/plugin-react": "^4.2.1",
     "typescript": "^5.4.2",
     "vite": "^5.1.0"
-  }
+  },
+  "description": "Un écran d'accueil en verre pour Android TV"
 }

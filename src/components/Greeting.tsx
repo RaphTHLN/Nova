@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import '../styles/Greeting.css';
 
 interface GreetingProps {
-  userName?: string;
+  userName: string;
 }
 
-export const Greeting: React.FC<GreetingProps> = ({ userName = 'Raphaël' }) => {
+export const Greeting: React.FC<GreetingProps> = ({ userName }) => {
   const [greeting, setGreeting] = useState<string>('');
 
   useEffect(() => {
@@ -23,6 +23,8 @@ export const Greeting: React.FC<GreetingProps> = ({ userName = 'Raphaël' }) => 
     };
 
     setGreeting(getGreeting());
+    const interval = setInterval(() => setGreeting(getGreeting()), 60000);
+    return () => clearInterval(interval);
   }, []);
 
   return (

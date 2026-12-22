@@ -1,159 +1,83 @@
-# ![Nova Cover](./assets/github.png)
-Nova is a custom, open-source smart display designed to transform any old computer into a personalized smart hub.
+# ![Nova](./assets/github.png)
 
-## Architecture
+**Nova est un écran d'accueil pour Android TV**, tout en verre : tes applis dans un dock, l'heure, la météo et ta musique, sans publicités ni recommandations.
 
-- **Frontend**: React 18 + TypeScript with Vite
-- **Backend**: Flask with Spotify OAuth integration
-- **Build**: Multi-stage Docker build (Node.js → Python)
+> Nova était à l'origine un smart display web (Flask + Spotify). Cette version reste disponible dans la [release v1.0.0](https://github.com/RaphTHLN/Nova/releases/tag/v1.0.0).
 
-## Démarrage Rapide
+## Fonctionnalités
 
-### Option 1 : Script automatique (recommandé)
+- **Dock et grille d'applis** : les premières applis dans le dock, les autres en dessous
+- **Appui long sur OK** : déplacer, masquer ou désinstaller une appli
+- **Musique** : morceau en cours sur la télé (Spotify, etc.), contrôles, et fond aux couleurs de la pochette
+- **Météo** : partout dans le monde, sans clé d'API
+- **Personnalisation** : fond d'écran, taille des applis, nom affiché
+- **Raccourcis vers les réglages Android** : réseau, clavier, applications…
 
-**Terminal 1 - Backend :**
-```bash
-./start-backend.sh
-```
+Tout se pilote à la télécommande. Aucun compte ni serveur n'est nécessaire.
 
-**Terminal 2 - Frontend :**
-```bash
-npm install  # Si ce n'est pas déjà fait
-npm run dev
-```
+## Installation
 
-### Option 2 : Démarrage manuel
+Il faut Android 8 ou plus récent, et le débogage ADB activé sur la télé (Paramètres > Options pour les développeurs).
 
-**Terminal 1 - Backend :**
-```bash
-# Installer les dépendances Python si nécessaire
-pip install -r requirements.txt
+### 1. Compiler
 
-# Créer le fichier .env à partir de env.example
-cp env.example .env
-# Éditer .env et ajouter vos clés Spotify
+Prérequis : Node.js, un JDK (`JAVA_HOME`, sinon celui d'IntelliJ IDEA) et le SDK Android avec `build-tools;34.0.0` et `platforms;android-29` (`ANDROID_HOME`, sinon `~/Android/Sdk`).
 
-# Démarrer le serveur Flask
-python app.py
-```
-
-**Terminal 2 - Frontend :**
 ```bash
 npm install
-npm run dev
+npm run apk
 ```
 
-Le frontend sera accessible sur `http://localhost:5173` et proxy les requêtes vers Flask sur `http://localhost:5000`.
-
-## Frontend Setup
-
-### Development
-```bash
-npm install
-npm run dev
-```
-
-The dev server runs on `http://localhost:5173` with proxies to the Flask backend at `http://localhost:5000`.
-
-### Production Build
-```bash
-npm run build
-```
-
-This generates the optimized React bundle in the `dist/` folder, which Flask serves.
-
-## Backend Setup
-
-### Local Development
-
-**⚠️ Important :** Le serveur backend Flask doit être démarré avant le frontend pour que l'application fonctionne.
-
-1. Installer les dépendances Python :
-```bash
-pip install -r requirements.txt
-```
-
-2. Créer un fichier `.env` à partir de `env.example` et y ajouter vos clés Spotify :
-```bash
-cp env.example .env
-# Éditer .env et ajouter vos clés
-```
-
-3. Démarrer le serveur Flask :
-```bash
-python app.py
-```
-
-Le serveur Flask sera accessible sur `http://localhost:5000`
-
-4. Dans un autre terminal, démarrer le frontend :
-```bash
-npm run dev
-```
-
-Le frontend sera accessible sur `http://localhost:5173` et proxy les requêtes vers Flask.
-
-## Environment Variables
-
-Set these in your `.env` file:
-- `SPOTIFY_CLIENT_ID`: Your Spotify API client ID
-- `SPOTIFY_CLIENT_SECRET`: Your Spotify API client secret
-- `FLASK_SECRET_KEY`: Secret key for Flask sessions (optionnel en dev)
-- `SPOTIFY_REDIRECT_URI`: OAuth redirect URI (par défaut: http://127.0.0.1:5000/callback)
-
-## Docker Deployment
+### 2. Installer
 
 ```bash
-docker-compose up --build
+adb connect <ip-de-la-tv>:5555
+adb install -r android/build/nova.apk
 ```
 
-This uses a multi-stage build:
-1. Node.js stage builds the React app
-2. Python stage copies the built files and runs Flask
+### 3. Définir comme écran d'accueil
 
-## Project Structure
-
-```
-.
-├── src/                    # React source code
-│   ├── components/         # React components (Clock, Player, Settings, etc.)
-│   ├── styles/            # Component CSS files
-│   ├── utils/             # Utility functions (backgrounds, etc.)
-│   ├── App.tsx            # Main app component
-│   ├── main.tsx           # Entry point
-│   ├── api.ts             # API utilities
-│   └── types.ts           # TypeScript type definitions
-├── public/                 # Static assets (fonts, backgrounds, logo)
-│   └── backgrounds/       # Background images
-├── dist/                  # Built React app (generated)
-├── static/                # Legacy static files
-├── app.py                 # Flask backend
-├── start-backend.sh       # Script de démarrage du backend
-├── package.json           # Node dependencies
-├── tsconfig.json          # TypeScript config
-├── vite.config.ts         # Vite bundler config
-└── requirements.txt       # Python dependencies
+```bash
+adb shell cmd package set-home-activity com.nova.launcher/.MainActivity
 ```
 
-## Features
+Sur certaines télés, notamment sous Google TV, le launcher d'origine peut reprendre la main sur le bouton Accueil.
 
-- **Real-time Clock**: Updates every minute
-- **Spotify Integration**: Displays currently playing track with album art
-- **Customizable Backgrounds**: Choose from multiple background images
-- **Weather Widget**: Display current weather (to be implemented)
-- **Settings Panel**: Glassmorphism design with multiple configuration options
-- **Responsive Design**: Works on desktop and mobile devices
-- **OAuth Flow**: Secure Spotify authentication
+### 4. Afficher la musique (facultatif)
 
-## Troubleshooting
+Android réserve la lecture du morceau en cours aux applis ayant accès aux notifications. Nova n'en lit aucune.
 
-### Erreur "ECONNREFUSED 127.0.0.1:5000"
-Le serveur Flask n'est pas démarré. Lancez `./start-backend.sh` ou `python app.py` dans un terminal séparé.
+```bash
+adb shell cmd notification allow_listener com.nova.launcher/com.nova.launcher.MediaAccess
+```
 
-### Erreur 500 lors de la récupération des données Spotify
-- Vérifiez que vos clés Spotify sont correctes dans le fichier `.env`
-- Vérifiez les logs du serveur Flask pour plus de détails
-- Si le token est expiré, supprimez le fichier `.cache` et ré-authentifiez-vous
+## Télécommande
 
-### Erreur "No token found"
-Vous devez vous authentifier avec Spotify. L'application vous redirigera automatiquement vers la page d'authentification Spotify.
+| Touche | Action |
+|---|---|
+| OK | Ouvrir l'appli |
+| OK (appui long) | Déplacer, masquer, infos |
+| Bas / Haut | Grille d'applis / lecteur de musique |
+| Retour | Revenir au dock ou au menu précédent |
+| Accueil | Fermer les paramètres, revenir au dock |
+
+## Développement
+
+L'interface est en React et TypeScript, affichée dans une WebView. `MainActivity.java` lui donne accès aux applis, à la musique et aux réglages, via le pont décrit dans `src/tv.ts`.
+
+```
+android/     Appli Android et script de compilation
+public/      Police, logo et fonds d'écran (blur/ : versions floues)
+src/         Interface React
+```
+
+```bash
+npm run dev   # interface dans un navigateur, sans applis ni musique
+npm test
+```
+
+Pour ajouter un fond, place-le dans `public/backgrounds/`, crée sa version floue dans `blur/` et déclare-le dans `src/utils/backgrounds.ts`.
+
+## Crédits
+
+Design et interface : [RaphTHLN](https://github.com/RaphTHLN). Météo : [Open-Meteo](https://open-meteo.com). Images : Pixabay et RaphTHLN.

@@ -1,105 +1,41 @@
-import { useEffect, useState } from 'react';
-import { formatTime } from '../api';
-import { TrackData } from '../types';
-import { useOptionalDebug } from '../contexts/DebugContext';
+import { tv, type Track } from '../tv';
 import '../styles/Player.css';
 
-interface PlayerProps {
-  trackData: TrackData;
-  onAlbumImageChange: (imageUrl: string) => void;
-}
+const formatTime = (ms = 0) => {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
 
-export const Player: React.FC<PlayerProps> = ({ trackData, onAlbumImageChange }) => {
-  const [displayTime, setDisplayTime] = useState<number>(trackData.progress_ms || 0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(trackData.playing || false);
-  const debug = useOptionalDebug();
+export const Player: React.FC<{ track: Track }> = ({ track }) => {
+  if (!track.playing) return null;
 
-  useEffect(() => {
-    if (trackData.playing && trackData.artist_image) {
-      onAlbumImageChange(trackData.artist_image);
-    } else if (trackData.playing && trackData.album_image) {
-      onAlbumImageChange(trackData.album_image);
-    }
-  }, [trackData.album_image, trackData.artist_image, trackData.playing, onAlbumImageChange]);
-
-  useEffect(() => {
-    if (trackData.error && debug?.debugMode && debug?.notificationsEnabled) {
-      debug.showPopUp({
-        type: 'error',
-        title: 'Erreur Player',
-        message: trackData.error,
-        duration: 4000,
-        sound: true,
-      });
-    }
-  }, [trackData.error, debug]);
-
-  useEffect(() => {
-    if (trackData.playing) {
-      setDisplayTime(trackData.progress_ms || 0);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying(false);
-    }
-  }, [trackData.progress_ms, trackData.playing]);
-
-  // Update progress bar in real-time between API calls
-  useEffect(() => {
-    if (!isPlaying || !trackData.duration_ms) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setDisplayTime((prev) => {
-        const nextTime = prev + 100; // Update every 100ms
-        // Don't exceed duration
-        if (nextTime >= trackData.duration_ms!) {
-          return trackData.duration_ms!;
-        }
-        return nextTime;
-      });
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, [isPlaying, trackData.duration_ms]);
-
-  if (!trackData.playing) {
-    return null;
-  }
-
-  const progressPercentage = trackData.duration_ms && displayTime
-    ? (displayTime / trackData.duration_ms) * 100
-    : 0;
+  const progress = track.duration_ms ? Math.min(100, ((track.progress_ms ?? 0) / track.duration_ms) * 100) : 0;
 
   return (
-    <article className="player">
-      <div 
-        className="player__image"
-        style={{
-          backgroundImage: `url(${trackData.album_image})`
-        }}
-        aria-label="Album cover"
-      />
-      <section className="player__content">
-        <div className="player__info">
-          <h2 className="player__title">{trackData.title || 'Loading...'}</h2>
-          <p className="player__artist">{trackData.artist || 'Loading...'}</p>
-        </div>
+    <article className="player glass" aria-label="Lecteur de musique">
+      <div className="player__cover" style={{ backgroundImage: track.album_image && `url(${track.album_image})` }} />
+      <div className="player__body">
+        <h2 className="player__title">{track.title}</h2>
+        <p className="player__artist">{track.artist}</p>
         <div className="player__controls">
-          <div className="player__times">
-            <time className="player__time-current">{formatTime(displayTime)}</time>
-            <time className="player__time-end">{formatTime(trackData.duration_ms)}</time>
-          </div>
-          <div className="player__progress-container">
-            <div 
-              className="player__progress-track"
-              style={{ width: `${progressPercentage}%` }}
-            >
-              <div className="player__progress-thumb" />
-            </div>
-          </div>
+          <button className="player__button" onClick={() => tv?.media('previous')} aria-label="Morceau précédent">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+          </button>
+          <button className="player__button player__button--main" onClick={() => tv?.media('toggle')} aria-label={track.paused ? 'Lecture' : 'Pause'}>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d={track.paused ? 'M8 5v14l11-7z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'} />
+            </svg>
+          </button>
+          <button className="player__button" onClick={() => tv?.media('next')} aria-label="Morceau suivant">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+          </button>
         </div>
-      </section>
+      </div>
+      <div className="player__progress">
+        <time>{formatTime(track.progress_ms)}</time>
+        <div className="player__bar"><div style={{ width: `${progress}%` }} /></div>
+        <time>{formatTime(track.duration_ms)}</time>
+      </div>
     </article>
   );
 };

@@ -1,101 +1,36 @@
 import { useState, useEffect } from 'react';
 import '../styles/Weather.css';
-import { getWeatherSettings, fetchWeatherData } from '../utils/weatherSettings';
-import { useOptionalDebug } from '../contexts/DebugContext';
+import { getWeatherSettings, fetchWeather, type WeatherData } from '../utils/weatherSettings';
 
-interface WeatherData {
-  temperature: number;
-  temperature_unit: string;
-  weather_description: string;
-  icon: string;
-  wind_speed: number;
-  is_night?: boolean;
-  temperature_max?: number;
-  temperature_min?: number;
-}
-
-type WeatherIcon = 'sun' | 'rain' | 'wind' | 'night' | 'cloud' | 'cloud-sun';
-
-const mapIconToType = (icon: string, isNight: boolean = false): WeatherIcon => {
-  if (isNight && icon !== 'rain' && icon !== 'cloud') {
-    return 'night';
-  }
-  
-  switch (icon) {
-    case 'sun':
-      return isNight ? 'night' : 'sun';
-    case 'rain':
-      return 'rain';
-    case 'wind':
-      return 'wind';
-    case 'night':
-      return 'night';
-    case 'cloud-sun':
-      return 'cloud-sun';
-    case 'cloud':
-      return 'cloud';
-    default:
-      return isNight ? 'night' : 'sun';
-  }
-};
-
-export const Weather: React.FC = () => {
+export const Weather: React.FC<{ settingsOpen: boolean }> = ({ settingsOpen }) => {
   const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const debug = useOptionalDebug();
 
   useEffect(() => {
-    const fetchWeather = async () => {
+    const refresh = async () => {
+      const settings = getWeatherSettings();
+      if (!settings.enableWeather || settings.latitude === null || settings.longitude === null) {
+        setWeather(null);
+        return;
+      }
       try {
-        setLoading(true);
-
-        const settings = getWeatherSettings();
-
-        if (!settings.enableWeather || !settings.latitude || !settings.longitude) {
-          setLoading(false);
-          return;
-        }
-
-        const data = await fetchWeatherData(
-          settings.latitude,
-          settings.longitude,
-          settings.temperatureUnit
-        );
-
-        setWeather(data);
-      } catch (err) {
-        console.error('Erreur lors de la récupération de la météo:', err);
-        if (debug?.debugMode && debug?.notificationsEnabled) {
-          const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
-          debug.showPopUp({
-            type: 'warning',
-            title: 'Erreur Météo',
-            message: errorMessage,
-            duration: 4000,
-            sound: true,
-          });
-        }
-      } finally {
-        setLoading(false);
+        setWeather(await fetchWeather(settings.latitude, settings.longitude, settings.temperatureUnit));
+      } catch (error) {
+        console.error('Erreur lors de la récupération de la météo:', error);
       }
     };
 
-    fetchWeather();
-
-    // Rafraîchir la météo toutes les 10 minutes
-    const interval = setInterval(fetchWeather, 10 * 60 * 1000);
-
+    refresh();
+    const interval = setInterval(refresh, 10 * 60 * 1000);
     return () => clearInterval(interval);
-  }, []);
+    // Relance aussi à la fermeture des paramètres, pour appliquer la nouvelle ville.
+  }, [settingsOpen]);
 
-  if (loading || !weather) {
+  if (!weather) {
     return null;
   }
 
-  const iconType = mapIconToType(weather.icon, weather.is_night);
-
   const renderIcon = () => {
-    switch (iconType) {
+    switch (weather.icon) {
       case 'sun':
         return (
           <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -119,14 +54,6 @@ export const Weather: React.FC = () => {
             <path d="M10 18l2 2 2-2"/>
           </svg>
         );
-      case 'wind':
-        return (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
-            <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
-            <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
-          </svg>
-        );
       case 'night':
         return (
           <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -142,8 +69,12 @@ export const Weather: React.FC = () => {
             <path d="M8 15a4 4 0 0 0 8 0"/>
           </svg>
         );
-      default:
-        return null;
+      case 'cloud':
+        return (
+          <svg viewBox="0 0 24 24" fill="#EAEAFF" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+          </svg>
+        );
     }
   };
 
@@ -153,9 +84,8 @@ export const Weather: React.FC = () => {
         {renderIcon()}
       </div>
       <span className="weather-temperature">
-        {weather.temperature}{weather.temperature_unit === 'celsius' ? '°C' : '°F'}
+        {weather.temperature}
       </span>
     </div>
   );
 };
-

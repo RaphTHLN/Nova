@@ -10,28 +10,14 @@ export interface WeatherSettings {
   locationName?: string;
 }
 
-const STORAGE_KEY = 'nova_weather_settings';
+export type WeatherIcon = 'sun' | 'cloud-sun' | 'cloud' | 'rain' | 'night';
 
-// Emplacements prédéfinis populaires
-export const PRESET_LOCATIONS = [
-  { name: 'Paris, France', latitude: 48.8566, longitude: 2.3522 },
-  { name: 'Lyon, France', latitude: 45.7640, longitude: 4.8357 },
-  { name: 'Marseille, France', latitude: 43.2965, longitude: 5.3698 },
-  { name: 'Toulouse, France', latitude: 43.6047, longitude: 1.4422 },
-  { name: 'Bordeaux, France', latitude: 44.8378, longitude: -0.5792 },
-  { name: 'Lille, France', latitude: 50.6292, longitude: 3.0573 },
-  { name: 'Nice, France', latitude: 43.7102, longitude: 7.2620 },
-  { name: 'Amsterdam, Pays-Bas', latitude: 52.3676, longitude: 4.9041 },
-  { name: 'Berlin, Allemagne', latitude: 52.5200, longitude: 13.4050 },
-  { name: 'Londres, Royaume-Uni', latitude: 51.5074, longitude: -0.1278 },
-  { name: 'Madrid, Espagne', latitude: 40.4168, longitude: -3.7038 },
-  { name: 'Barcelone, Espagne', latitude: 41.3874, longitude: 2.1686 },
-  { name: 'Rome, Italie', latitude: 41.9028, longitude: 12.4964 },
-  { name: 'Milan, Italie', latitude: 45.4642, longitude: 9.1900 },
-  { name: 'Zurich, Suisse', latitude: 47.3769, longitude: 8.5472 },
-  { name: 'Vienne, Autriche', latitude: 48.2082, longitude: 16.3738 },
-  { name: 'Prague, République tchèque', latitude: 50.0755, longitude: 14.4378 },
-];
+export interface WeatherData {
+  temperature: string;
+  icon: WeatherIcon;
+}
+
+const STORAGE_KEY = 'nova_weather_settings';
 
 /**
  * Récupère les paramètres météo du localStorage
@@ -79,74 +65,47 @@ export function updateWeatherSettings(
   return updated;
 }
 
-/**
- * Récupère les données météo via l'API backend
- */
-export async function fetchWeatherData(
-  latitude: number,
-  longitude: number,
-  temperatureUnit: 'celsius' | 'fahrenheit' = 'celsius'
-) {
-  try {
-    const params = new URLSearchParams({
-      lat: latitude.toString(),
-      lon: longitude.toString(),
-      unit: temperatureUnit,
-    });
+/** Codes météo WMO : https://open-meteo.com/en/docs */
+const wmoCodeToIcon = (code: number): WeatherIcon => {
+  if (code === 0) return 'sun';
+  if (code <= 2) return 'cloud-sun';
+  if (code <= 48 || (code >= 71 && code <= 77)) return 'cloud';
+  return 'rain';
+};
 
-    const response = await fetch(`/api/weather?${params}`);
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Erreur lors de la récupération de la météo');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Erreur lors de la récupération de la météo:', error);
-    throw error;
-  }
+export async function fetchWeather(latitude: number, longitude: number, temperatureUnit: string): Promise<WeatherData> {
+  const params = new URLSearchParams({
+    latitude: latitude.toString(),
+    longitude: longitude.toString(),
+    current: 'temperature_2m,weather_code,is_day',
+    temperature_unit: temperatureUnit,
+  });
+  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!response.ok) throw new Error(`Open-Meteo a répondu ${response.status}`);
+  const { current } = await response.json();
+  const icon = wmoCodeToIcon(current.weather_code);
+  return {
+    temperature: `${current.temperature_2m}${temperatureUnit === 'celsius' ? '°C' : '°F'}`,
+    icon: current.is_day === 0 && (icon === 'sun' || icon === 'cloud-sun') ? 'night' : icon,
+  };
 }
 
-/**
- * Détecte la localisation de l'utilisateur via Geolocation API
- */
-export async function detectUserLocation(): Promise<{
+export interface City {
+  name: string;
+  region: string;
   latitude: number;
   longitude: number;
-} | null> {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      console.warn('Geolocation API non disponible');
-      resolve(null);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-      },
-      (error) => {
-        console.warn('Erreur lors de la détection de localisation:', error);
-        resolve(null);
-      }
-    );
-  });
 }
 
-/**
- * Valide les coordonnées GPS
- */
-export function validateCoordinates(
-  latitude: number | null,
-  longitude: number | null
-): boolean {
-  if (latitude === null || longitude === null) {
-    return false;
-  }
-
-  return latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+export async function searchCities(name: string): Promise<City[]> {
+  const params = new URLSearchParams({ name, count: '6', language: 'fr' });
+  const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
+  if (!response.ok) throw new Error(`Open-Meteo a répondu ${response.status}`);
+  const { results = [] } = await response.json();
+  return results.map((city: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }) => ({
+    name: city.name,
+    region: [city.admin1, city.country].filter(Boolean).join(', '),
+    latitude: city.latitude,
+    longitude: city.longitude,
+  }));
 }
