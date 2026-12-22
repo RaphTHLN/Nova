@@ -16,16 +16,13 @@
     inset: 0;
     background-position: center;
     background-size: cover;
-    animation: screensaverFade 3s ease-in-out, screensaverZoom 120s linear forwards;
+    /* Rien ne bouge entre deux fondus : un zoom continu occupait un cœur entier de la télé. */
+    animation: screensaverFade 3s ease-in-out;
     z-index: -1;
 }
 
 @keyframes screensaverFade {
     from { opacity: 0; }
-}
-
-@keyframes screensaverZoom {
-    to { transform: scale(1.2); }
 }
 
 .screensaver__time {
