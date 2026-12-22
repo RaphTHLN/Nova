@@ -1,7 +1,7 @@
 {
   "name": "nova-tv",
   "private": true,
-  "version": "2.1.5",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "apk": "./android/build.sh"
   },
   "dependencies": {
+    "qrcode-generator": "^2.0.4",
     "react": "^18.3.0",
     "react-dom": "^18.3.0"
   },

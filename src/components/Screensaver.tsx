@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getTrack, type Track } from '../tv';
-import { BACKGROUND_OPTIONS, getSavedBackground } from '../utils/backgrounds';
+import { getBackgrounds, getSavedBackground } from '../utils/backgrounds';
 import { Clock } from './Clock';
 import { Weather } from './Weather';
 import '../styles/index.css';
@@ -10,7 +10,8 @@ const SLIDE_DURATION = 45_000;
 
 /** Page affichée par NovaDream, l'écran de veille. */
 export const Screensaver: React.FC = () => {
-  const [slide, setSlide] = useState<number>(() => BACKGROUND_OPTIONS.findIndex(option => option.id === getSavedBackground()));
+  const [backgrounds] = useState(getBackgrounds);
+  const [slide, setSlide] = useState<number>(() => backgrounds.findIndex(option => option.id === getSavedBackground()));
   const [track, setTrack] = useState<Track>(getTrack);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export const Screensaver: React.FC = () => {
         <div
           key={index}
           className="screensaver__slide"
-          style={{ backgroundImage: `url(${BACKGROUND_OPTIONS[(index + BACKGROUND_OPTIONS.length) % BACKGROUND_OPTIONS.length].url})` }}
+          style={{ backgroundImage: `url(${backgrounds[(index + backgrounds.length) % backgrounds.length].url})` }}
         />
       ))}
       <div className="screensaver__time">

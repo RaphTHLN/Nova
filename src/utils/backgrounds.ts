@@ -1,3 +1,5 @@
+import { getPhotos } from '../tv';
+
 export interface BackgroundOption {
   id: string;
   name: string;
@@ -34,6 +36,18 @@ export const BACKGROUND_OPTIONS: BackgroundOption[] = [
   { id: 'lights', name: 'Traînées de lumière', url: '/backgrounds/Lights.jpg' },
 ];
 
+const photoUrl = (id: string) => `/photos/${id}.jpg`;
+
+/** Les photos de l'utilisateur, puis les fonds de Nova. */
+export const getBackgrounds = (): BackgroundOption[] => [
+  ...getPhotos().map(id => ({ id, name: 'Ma photo', url: photoUrl(id) })),
+  ...BACKGROUND_OPTIONS,
+];
+
+/** Range les vignettes des paramètres par trois. */
+export const inRows = <T,>(items: T[]): T[][] =>
+  Array.from({ length: Math.ceil(items.length / 3) }, (_, row) => items.slice(row * 3, row * 3 + 3));
+
 const STORAGE_KEY = 'nova_background_preference';
 
 export const getDefaultBackground = (): string => {
@@ -52,6 +66,7 @@ export const saveBackground = (backgroundId: string): void => {
 };
 
 export const getBackgroundUrl = (backgroundId: string): string => {
+  if (/^photo\d+$/.test(backgroundId)) return photoUrl(backgroundId);
   const background = BACKGROUND_OPTIONS.find(bg => bg.id === backgroundId);
   return background ? background.url : BACKGROUND_OPTIONS[0].url;
 };

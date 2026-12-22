@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { PhotoUpload } from './PhotoUpload';
 import { tv, getApps } from '../tv';
 import { sortApps, type LauncherSettings } from '../utils/launcherSettings';
-import { BACKGROUND_OPTIONS, getThumbnailUrl, saveBackground } from '../utils/backgrounds';
+import { getBackgrounds, getDefaultBackground, getThumbnailUrl, inRows, saveBackground } from '../utils/backgrounds';
 import type { Update } from '../utils/updates';
 import { getUserName, saveUserName } from '../utils/userSettings';
 import { getWeatherSettings, searchCities, updateWeatherSettings, type City, type WeatherSettings } from '../utils/weatherSettings';
 import '../styles/Settings.css';
 
-type Page = 'root' | 'apps' | 'wallpaper' | 'look' | 'weather' | 'system' | 'about';
+type Page = 'root' | 'apps' | 'wallpaper' | 'photos' | 'look' | 'weather' | 'system' | 'about';
 
 interface SettingsProps {
   launcher: LauncherSettings;
@@ -24,6 +25,7 @@ const TITLES: Record<Page, string> = {
   root: 'Paramètres',
   apps: 'Applications',
   wallpaper: "Fonds d'écran",
+  photos: 'Mes photos',
   look: 'Personnalisation',
   weather: 'Météo',
   system: 'Réglages Android',
@@ -33,6 +35,7 @@ const TITLES: Record<Page, string> = {
 const ICONS: Partial<Record<Page, string>> = {
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   wallpaper: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9v.01',
+  photos: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5',
   look: 'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',
   weather: 'M17 19H7a4 4 0 1 1 1-7.9A5.5 5.5 0 0 1 18.5 12 3.5 3.5 0 0 1 17 19z',
   system: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
@@ -44,10 +47,6 @@ const TILE_SIZES: { id: LauncherSettings['tileSize']; name: string }[] = [
   { id: 'medium', name: 'Normale' },
   { id: 'large', name: 'Grande' },
 ];
-
-const WALLPAPERS_PER_ROW = 3;
-const WALLPAPER_ROWS = Array.from({ length: Math.ceil(BACKGROUND_OPTIONS.length / WALLPAPERS_PER_ROW) }, (_, row) =>
-  BACKGROUND_OPTIONS.slice(row * WALLPAPERS_PER_ROW, (row + 1) * WALLPAPERS_PER_ROW));
 
 /** Minutes d'inactivité avant l'écran de veille ; 0 : celui de la télé. */
 const SCREENSAVER_DELAYS = [0, 5, 10, 30];
@@ -144,7 +143,7 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'BrowserHome' || (e.key === 'Escape' && page === 'root')) onClose();
-      else if (e.key === 'Escape') goTo('root');
+      else if (e.key === 'Escape') goTo(page === 'photos' ? 'wallpaper' : 'root');
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
@@ -168,6 +167,16 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
 
   const change = (updates: Partial<LauncherSettings>) => onLauncherChange({ ...launcher, ...updates });
   const changeWeather = (updates: Partial<WeatherSettings>) => setWeather(updateWeatherSettings(updates));
+
+  const changeBackground = (id: string) => {
+    saveBackground(id);
+    onBackgroundChange(id);
+  };
+
+  const deletePhoto = (id: string) => {
+    tv?.deletePhoto(id);
+    if (id === background) changeBackground(getDefaultBackground());
+  };
 
   const changeScreensaver = () => {
     const next = SCREENSAVER_DELAYS[(SCREENSAVER_DELAYS.indexOf(screensaver) + 1) % SCREENSAVER_DELAYS.length];
@@ -199,7 +208,7 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
               <Row page="apps" label={TITLES.apps} onClick={() => goTo('apps')}
                 summary={`${apps.length} applis${hiddenCount ? `, ${hiddenCount} masquée${hiddenCount > 1 ? 's' : ''}` : ''}`} />
               <Row page="wallpaper" label={TITLES.wallpaper} onClick={() => goTo('wallpaper')}
-                summary={BACKGROUND_OPTIONS.find(option => option.id === background)?.name} />
+                summary={getBackgrounds().find(option => option.id === background)?.name} />
               <Row page="look" label={TITLES.look} onClick={() => goTo('look')} summary="Affichage, écran de veille, nom" />
               <Row page="weather" label={TITLES.weather} onClick={() => goTo('weather')}
                 summary={weather.enableWeather ? weather.locationName : 'Désactivée'} />
@@ -234,7 +243,11 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
             );
           })}
 
-          {page === 'wallpaper' && WALLPAPER_ROWS.map(options => (
+          {page === 'photos' && <PhotoUpload onDelete={deletePhoto} onDone={() => goTo('wallpaper')} />}
+          {page === 'wallpaper' && (
+            <Row page="photos" label="Ajouter mes photos" summary="Depuis ton téléphone, avec un QR code" onClick={() => goTo('photos')} />
+          )}
+          {page === 'wallpaper' && inRows(getBackgrounds()).map(options => (
             <div className="tvs-row tvs-wallpapers" key={options[0].id}>
               {options.map(option => (
                 <button
@@ -243,10 +256,7 @@ export const Settings: React.FC<SettingsProps> = ({ launcher, onLauncherChange, 
                   style={{ backgroundImage: `url(${getThumbnailUrl(option.id)})` }}
                   aria-label={option.name}
                   aria-pressed={option.id === background}
-                  onClick={() => {
-                    saveBackground(option.id);
-                    onBackgroundChange(option.id);
-                  }}
+                  onClick={() => changeBackground(option.id)}
                 />
               ))}
             </div>

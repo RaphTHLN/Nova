@@ -13,6 +13,7 @@
 - **Écran de veille** : tes fonds en plein écran, avec l'heure, la météo et la musique
 - **Mises à jour** : une popup signale les nouvelles releases, que Nova installe sans PC
 - **Météo** : partout dans le monde, sans clé d'API
+- **Tes photos** : scanne le QR code des paramètres et envoie-les depuis ton téléphone, sans appli ni cloud
 - **Personnalisation** : 27 fonds d'écran, taille des applis, nom affiché
 - **Raccourcis vers les réglages Android** : réseau, clavier, applications…
 

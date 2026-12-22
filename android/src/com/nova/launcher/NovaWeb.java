@@ -9,9 +9,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
@@ -43,6 +40,7 @@ public class NovaWeb extends WebView {
     private static final String HOST = "nova.invalid";
 
     private final Runnable onCrash;
+    private PhotoServer photoServer;
 
     public NovaWeb(Context context, String query, Runnable onCrash) {
         super(context);
@@ -55,6 +53,27 @@ public class NovaWeb extends WebView {
         setWebViewClient(new Client());
         addJavascriptInterface(new Bridge(), "NovaTv");
         loadUrl("https://" + HOST + "/" + query);
+    }
+
+    @Override
+    public void destroy() {
+        stopPhotoServer();
+        super.destroy();
+    }
+
+    private synchronized String startPhotoServer() {
+        stopPhotoServer();
+        try {
+            photoServer = new PhotoServer(getContext());
+            return photoServer.url();
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    private synchronized void stopPhotoServer() {
+        if (photoServer != null) photoServer.close();
+        photoServer = null;
     }
 
     private class Client extends WebViewClient {
@@ -74,6 +93,9 @@ public class NovaWeb extends WebView {
                 if (path.startsWith("poster/")) {
                     InputStream poster = WatchNext.poster(getContext(), Long.parseLong(path.substring(7)));
                     return new WebResourceResponse("image/*", null, poster);
+                }
+                if (path.startsWith("photos/")) {
+                    return new WebResourceResponse("image/jpeg", null, Photos.open(getContext(), path.substring(7)));
                 }
                 if (path.startsWith("banner/")) return image(banner(path.substring(7)));
                 if (path.startsWith("art/") || path.startsWith("ambiance/")) {
@@ -129,20 +151,7 @@ public class NovaWeb extends WebView {
 
     /** Fond flouté aux couleurs de la pochette, calculé une fois : un flou CSS plein écran rame sur la télé. */
     private static Bitmap ambiance(Bitmap art) {
-        Bitmap blur = art.copy(Bitmap.Config.ARGB_8888, false);
-        // Réduire puis agrandir par paliers de 2 donne un flou lisse.
-        for (int size = 256; size >= 8; size /= 2) blur = Bitmap.createScaledBitmap(blur, size, size, true);
-        for (int size = 16; size <= 512; size *= 2) blur = Bitmap.createScaledBitmap(blur, size, size, true);
-        ColorMatrix colors = new ColorMatrix();
-        colors.setSaturation(1.3f);
-        ColorMatrix darken = new ColorMatrix();
-        darken.setScale(0.6f, 0.6f, 0.6f, 1);
-        colors.postConcat(darken);
-        Paint paint = new Paint();
-        paint.setColorFilter(new ColorMatrixColorFilter(colors));
-        Bitmap result = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888);
-        new Canvas(result).drawBitmap(blur, 0, 0, paint);
-        return result;
+        return Photos.blur(art, 512, 512, 6, 0.6f);
     }
 
     private static boolean isIn(MediaController c, int wanted) {
@@ -237,6 +246,27 @@ public class NovaWeb extends WebView {
         @JavascriptInterface
         public void installUpdate(String url) {
             Updater.install(getContext(), url);
+        }
+
+        @JavascriptInterface
+        public String getPhotos() {
+            return Photos.list(getContext()).toString();
+        }
+
+        @JavascriptInterface
+        public void deletePhoto(String id) {
+            Photos.delete(getContext(), id);
+        }
+
+        /** Adresse à ouvrir sur le téléphone, vide sans réseau local. */
+        @JavascriptInterface
+        public String startPhotoServer() {
+            return NovaWeb.this.startPhotoServer();
+        }
+
+        @JavascriptInterface
+        public void stopPhotoServer() {
+            NovaWeb.this.stopPhotoServer();
         }
 
         @JavascriptInterface

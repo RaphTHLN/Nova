@@ -37,6 +37,11 @@ interface NovaTv {
   getScreensaver(): number;
   setScreensaver(minutes: number): void;
   installUpdate(url: string): void;
+  getPhotos(): string;
+  deletePhoto(id: string): void;
+  /** Ouvre le serveur d'envoi ; renvoie son adresse, vide sans réseau local. */
+  startPhotoServer(): string;
+  stopPhotoServer(): void;
   version(): string;
 }
 
@@ -45,4 +50,6 @@ export const tv = (window as Window & { NovaTv?: NovaTv }).NovaTv;
 
 export const getApps = (): TvApp[] => (tv ? JSON.parse(tv.getApps()) : []);
 export const getWatchNext = (): Program[] => (tv ? JSON.parse(tv.getWatchNext()) : []);
+/** Identifiants des photos envoyées depuis un téléphone. */
+export const getPhotos = (): string[] => (tv ? JSON.parse(tv.getPhotos()) : []);
 export const getTrack = (): Track => (tv ? JSON.parse(tv.getTrack()) : { playing: false });

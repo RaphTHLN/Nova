@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Page ouverte sur le téléphone par le QR code, servie par PhotoServer.java. -->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nova · Mes photos</title>
+    <style>
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: linear-gradient(160deg, #0b0a2a, #2a1a6b);
+        color: #EAEAFF;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      h1 { margin: 0; font-size: 1.8em; }
+      p { margin: 0; max-width: 22em; line-height: 1.5; opacity: 0.85; }
+      label {
+        padding: 18px 32px;
+        border-radius: 20px;
+        background: #EAEAFF;
+        color: #181448;
+        font-size: 1.15em;
+        font-weight: 600;
+      }
+      label:focus-within { outline: 3px solid #FFF; outline-offset: 3px; }
+      input { position: absolute; opacity: 0; pointer-events: none; }
+      .busy label { opacity: 0.4; pointer-events: none; }
+      #status { min-height: 3em; opacity: 1; white-space: pre-line; }
+    </style>
+  </head>
+  <body>
+    <h1>Tes photos sur la télé</h1>
+    <p>Choisis une ou plusieurs photos. Elles seront recadrées au format de l'écran.</p>
+    <label>Choisir des photos<input id="files" type="file" accept="image/*" multiple /></label>
+    <p id="status" role="status"></p>
+    <script>
+      const input = document.getElementById('files');
+      const status = document.getElementById('status');
+
+      // Recadrée en Full HD ici : l'envoi est rapide, et la position GPS de la photo ne quitte pas le téléphone.
+      const prepare = async (file) => {
+        const image = new Image();
+        image.src = URL.createObjectURL(file);
+        try {
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = 1920;
+          canvas.height = 1080;
+          const scale = Math.max(1920 / image.naturalWidth, 1080 / image.naturalHeight);
+          const width = image.naturalWidth * scale;
+          const height = image.naturalHeight * scale;
+          canvas.getContext('2d').drawImage(image, (1920 - width) / 2, (1080 - height) / 2, width, height);
+          return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+        } catch {
+          throw new Error('format non pris en charge');
+        } finally {
+          URL.revokeObjectURL(image.src);
+        }
+      };
+
+      const send = async (photo) => {
+        let response;
+        try {
+          response = await fetch(location.pathname, { method: 'POST', body: photo });
+        } catch {
+          throw new Error('télé injoignable, garde la page « Mes photos » ouverte dessus');
+        }
+        if (!response.ok) throw new Error(await response.text());
+      };
+
+      input.addEventListener('change', async () => {
+        const files = [...input.files];
+        const errors = [];
+        document.body.classList.add('busy');
+        for (const [index, file] of files.entries()) {
+          status.textContent = `Envoi ${index + 1} sur ${files.length}…`;
+          try {
+            await send(await prepare(file));
+          } catch (error) {
+            errors.push(`${file.name} : ${error.message}`);
+          }
+        }
+        document.body.classList.remove('busy');
+        input.value = '';
+        const sent = files.length - errors.length;
+        status.textContent = [sent ? `${sent} photo${sent > 1 ? 's' : ''} envoyée${sent > 1 ? 's' : ''} ✓` : '', ...errors].filter(Boolean).join('\n');
+      });
+    </script>
+  </body>
+</html>
