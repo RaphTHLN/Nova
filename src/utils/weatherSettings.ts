@@ -10,7 +10,7 @@ export interface WeatherSettings {
   locationName?: string;
 }
 
-export type WeatherIcon = 'sun' | 'cloud-sun' | 'cloud' | 'rain' | 'night';
+export type WeatherIcon = 'sun' | 'cloud-sun' | 'cloud' | 'rain' | 'snow' | 'night';
 
 export interface WeatherData {
   temperature: string;
@@ -69,7 +69,8 @@ export function updateWeatherSettings(
 const wmoCodeToIcon = (code: number): WeatherIcon => {
   if (code === 0) return 'sun';
   if (code <= 2) return 'cloud-sun';
-  if (code <= 48 || (code >= 71 && code <= 77)) return 'cloud';
+  if (code <= 48) return 'cloud';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
   return 'rain';
 };
 
